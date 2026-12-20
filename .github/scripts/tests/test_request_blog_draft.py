@@ -28,23 +28,13 @@ def issue(kind="troubleshooting"):
     }
 
 
-class CodeOwnersTests(unittest.TestCase):
-    def test_repository_has_supported_blog_owners(self):
-        self.assertIn("@Azure/azure-functions-admins", blog.post_owners(Path(".github/CODEOWNERS").read_text()))
-
-    def test_direct_and_team_owners(self):
-        owners = blog.post_owners("/docs/ @org/team @owner\n/.github/ @else\n")
-        self.assertTrue(blog.authorized("Owner", owners))
-        self.assertTrue(blog.authorized("member", owners, lambda *_: {"state": "active"}))
-        self.assertFalse(blog.authorized("pending", owners, lambda *_: {"state": "pending"}))
-
-    def test_later_post_directory_rule_wins(self):
-        self.assertEqual(blog.post_owners("/docs/ @old\n/docs/_posts/ @new"), ["@new"])
-
-    def test_ambiguous_or_specific_patterns_fail_closed(self):
-        for extra in ("/docs/_posts/special.md @other", "*.md @other", "/docs/** @other"):
-            with self.subTest(extra=extra), self.assertRaises(blog.RequestError):
-                blog.post_owners(f"/docs/ @owner\n{extra}")
+class TeamMembershipTests(unittest.TestCase):
+    def test_only_active_members_are_authorized(self):
+        for state, expected in (("active", True), ("pending", False)):
+            with self.subTest(state=state), patch.object(blog, "api", return_value={"state": state}) as mock:
+                self.assertEqual(blog.authorized("member"), expected)
+                self.assertEqual(mock.call_args_list[0].args, ("GET", blog.TEAM_PATH))
+                self.assertEqual(mock.call_args_list[1].args, ("GET", f"{blog.TEAM_PATH}/memberships/member"))
 
     def test_inaccessible_team_is_not_treated_as_nonmembership(self):
         def inaccessible(*_):
@@ -52,8 +42,8 @@ class CodeOwnersTests(unittest.TestCase):
                 raise HTTPError("url", 404, "not found", {}, io.BytesIO())
             except HTTPError as error:
                 raise blog.RequestError("team inaccessible") from error
-        with self.assertRaises(blog.RequestError):
-            blog.authorized("outsider", ["@org/team"], inaccessible)
+        with patch.object(blog, "api", side_effect=inaccessible), self.assertRaises(blog.RequestError):
+            blog.authorized("outsider")
 
     def test_nonmember_is_rejected_after_team_visibility_is_verified(self):
         def nonmember(_, path):
@@ -63,7 +53,12 @@ class CodeOwnersTests(unittest.TestCase):
                 raise HTTPError("url", 404, "not found", {}, io.BytesIO())
             except HTTPError as error:
                 raise blog.RequestError("not a member") from error
-        self.assertFalse(blog.authorized("outsider", ["@org/team"], nonmember))
+        with patch.object(blog, "api", side_effect=nonmember):
+            self.assertFalse(blog.authorized("outsider"))
+
+    def test_api_errors_do_not_authorize(self):
+        with patch.object(blog, "api", side_effect=blog.RequestError("API error")), self.assertRaises(blog.RequestError):
+            blog.authorized("member")
 
 
 class RequestTests(unittest.TestCase):
@@ -119,13 +114,44 @@ class RequestTests(unittest.TestCase):
                 return request
             return {"assignees": [{"login": "copilot-swe-agent[bot]"}]}
 
-        env = {"GITHUB_REPOSITORY": "org/repo", "ISSUE_NUMBER": "1", "GITHUB_DEFAULT_BRANCH": "main"}
+        env = {"GITHUB_REPOSITORY": "org/repo", "ISSUE_NUMBER": "1", "GITHUB_DEFAULT_BRANCH": "main", "GITHUB_ACTOR": "owner"}
         with patch.dict(os.environ, env), patch.object(blog, "api", side_effect=fake_api), \
              patch.object(blog, "authorized", return_value=True):
             blog.main()
         self.assertTrue(calls[1][1].endswith("/labels"))
         self.assertTrue(calls[2][1].endswith("/assignees"))
         self.assertIn("troubleshooting-blog", calls[2][2]["agent_assignment"]["custom_instructions"])
+
+    def test_nonmember_trigger_cannot_reserve_or_assign(self):
+        calls = []
+
+        def fake_api(method, path, payload=None):
+            calls.append(method)
+            return issue()
+
+        env = {"GITHUB_REPOSITORY": "org/repo", "ISSUE_NUMBER": "1", "GITHUB_ACTOR": "outsider"}
+        with patch.dict(os.environ, env), patch.object(blog, "api", side_effect=fake_api), \
+             patch.object(blog, "authorized", side_effect=lambda login: login == "owner"):
+            with self.assertRaises(blog.RequestError):
+                blog.main()
+        self.assertEqual(calls, ["GET"])
+
+    def test_member_can_trigger_for_another_member(self):
+        calls = []
+
+        def fake_api(method, path, payload=None):
+            calls.append(method)
+            if method == "GET":
+                return issue()
+            return {"assignees": [{"login": "copilot-swe-agent[bot]"}]}
+
+        env = {"GITHUB_REPOSITORY": "org/repo", "ISSUE_NUMBER": "1",
+               "GITHUB_DEFAULT_BRANCH": "main", "GITHUB_ACTOR": "colleague"}
+        with patch.dict(os.environ, env), patch.object(blog, "api", side_effect=fake_api), \
+             patch.object(blog, "authorized", return_value=True) as authorized:
+            blog.main()
+        self.assertEqual([call.args[0] for call in authorized.call_args_list], ["owner", "colleague"])
+        self.assertEqual(calls, ["GET", "POST", "POST"])
 
 
 if __name__ == "__main__":

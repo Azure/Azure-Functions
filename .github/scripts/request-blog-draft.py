@@ -5,12 +5,11 @@ import json
 import os
 import re
 import sys
-from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
-POSTS = "/docs/_posts/"
+TEAM_PATH = "/orgs/Azure/teams/azure-functions-contributors"
 TYPES = {
     "blog:troubleshooting": ("troubleshooting-blog", "Symptoms and diagnosis", "Resolution and verification"),
     "blog:security": ("security-blog", "Affected customers and impact", "Customer actions and rollout"),
@@ -47,44 +46,15 @@ def api(method, path, payload=None):
         raise RequestError(f"GitHub API {method} {path} returned HTTP {error.code}.") from error
 
 
-def post_owners(content):
-    """Resolve owners only for unambiguous, anchored literal CODEOWNERS rules."""
-    owners = None
-    for number, line in enumerate(content.splitlines(), 1):
-        line = line.strip()
-        if not line or line.startswith("#"):
-            continue
-        parts = line.split()
-        pattern = parts[0]
-        if not pattern.startswith("/") or re.search(r"[*?\[\\!]", pattern):
-            raise RequestError(f"Unsupported CODEOWNERS pattern on line {number}; refusing to guess.")
-        if POSTS.startswith(pattern) and pattern.endswith("/"):
-            owners = parts[1:]
-        elif pattern.startswith(POSTS) or pattern == POSTS.rstrip("/"):
-            raise RequestError(f"Post-specific CODEOWNERS rule on line {number}; refusing to guess.")
-    if not owners or any(not re.fullmatch(r"@[A-Za-z0-9-]+(?:/[A-Za-z0-9_-]+)?", owner) for owner in owners):
-        raise RequestError("No supported owners are configured for all posts.")
-    return owners
-
-
-def authorized(login, owners, get=api):
-    if any(owner.lower() == f"@{login}".lower() for owner in owners):
-        return True
-    for owner in owners:
-        if "/" not in owner:
-            continue
-        org, team = owner[1:].split("/", 1)
-        team_path = f"/orgs/{quote(org, safe='')}/teams/{quote(team, safe='')}"
-        get("GET", team_path)  # Distinguish an inaccessible team from a non-member.
-        try:
-            membership = get("GET", f"{team_path}/memberships/{quote(login, safe='')}")
-        except RequestError as error:
-            if isinstance(error.__cause__, HTTPError) and error.__cause__.code == 404:
-                continue
-            raise
-        if membership.get("state") == "active":
-            return True
-    return False
+def authorized(login):
+    api("GET", TEAM_PATH)
+    try:
+        membership = api("GET", f"{TEAM_PATH}/memberships/{quote(login, safe='')}")
+    except RequestError as error:
+        if isinstance(error.__cause__, HTTPError) and error.__cause__.code == 404:
+            return False
+        raise
+    return membership.get("state") == "active"
 
 
 def validate_request(issue):
@@ -121,10 +91,11 @@ def main():
         print("No draft request to process, or a draft has already been requested.")
         return
     author = issue["user"]
-    if author["type"] != "User" or not authorized(
-        author["login"], post_owners(Path(".github/CODEOWNERS").read_text())
-    ):
-        raise RequestError("The issue author is not an authorized blog code owner.")
+    if author["type"] != "User" or not authorized(author["login"]):
+        raise RequestError("The issue author is not an active azure-functions-contributors team member.")
+    actor = os.environ["GITHUB_ACTOR"]
+    if actor.lower() != author["login"].lower() and not authorized(actor):
+        raise RequestError("The triggering actor is not an active azure-functions-contributors team member.")
 
     instructions = (
         f"Use the {skill} skill in .github/skills/{skill}/SKILL.md to create one blog post "

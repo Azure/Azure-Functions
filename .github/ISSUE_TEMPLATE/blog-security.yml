@@ -5,7 +5,7 @@ labels: ["blog:security"]
 body:
   - type: markdown
     attributes:
-      value: "Public issue: never disclose a vulnerability or embargoed information here. Follow SECURITY.md and coordinate with MSRC."
+      value: "Public issue: never disclose a vulnerability or embargoed information here. Follow SECURITY.md and coordinate with MSRC. The issue author must be an active Azure/azure-functions-contributors team member."
   - type: checkboxes
     id: public
     attributes:

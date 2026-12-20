@@ -5,7 +5,7 @@ labels: ["blog:troubleshooting"]
 body:
   - type: markdown
     attributes:
-      value: "Public issue: include only information approved for public release. The issue author must be a code owner for blog posts."
+      value: "Public issue: include only information approved for public release. The issue author must be an active Azure/azure-functions-contributors team member."
   - type: textarea
     id: audience
     attributes:
