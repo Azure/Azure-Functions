@@ -1,0 +1,50 @@
+name: Blog request - deprecation
+description: Request a public deprecation announcement.
+title: "[Blog] "
+labels: ["blog:deprecation"]
+body:
+  - type: markdown
+    attributes:
+      value: "Public issue: include only information approved for public release. The issue author must be a code owner for blog posts."
+  - type: textarea
+    id: audience
+    attributes:
+      label: Audience
+      description: Identify affected customers, plans, runtimes, and configurations.
+    validations:
+      required: true
+  - type: textarea
+    id: facts
+    attributes:
+      label: Verified facts
+      description: Explain what is being deprecated and what will change.
+    validations:
+      required: true
+  - type: textarea
+    id: dates
+    attributes:
+      label: Affected customers and key dates
+      description: Provide approved dates, time zones, and consequences of inaction.
+    validations:
+      required: true
+  - type: textarea
+    id: migration
+    attributes:
+      label: Migration and next steps
+      description: Provide supported alternatives, migration steps, and verification.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Public sources
+      description: Link to approved public announcements and migration guidance.
+    validations:
+      required: true
+  - type: input
+    id: author
+    attributes:
+      label: Blog author
+      description: Name to display on the post.
+    validations:
+      required: true

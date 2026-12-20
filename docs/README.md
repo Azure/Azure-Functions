@@ -61,6 +61,55 @@ Follow [SECURITY.md](../SECURITY.md) and coordinate security communications with
 MSRC before publishing. Link to approved public advisories rather than using
 the blog as a vulnerability-reporting channel.
 
+## Request an AI-assisted draft
+
+Code owners for `docs/_posts/` can open a public **Blog request** issue for
+troubleshooting, security, or deprecation. Complete all fields with verified,
+public information and source URLs. Once the request is ready, add the
+`blog:ready` label. The workflow checks the **issue author's** ownership,
+including active membership in a listed owner team, before assigning the issue
+to Copilot. The three skills in `.github/skills/` guide the draft. Copilot opens
+a draft PR linked to the issue; assignment is not a guarantee of a successful
+draft. Check the Copilot session and workflow run if one does not appear.
+
+The engineer must review all facts, links, actions, and `TODO`s and obtain the
+appropriate approvals before merging. For security posts, coordinate with MSRC
+and use only approved public advisories. Do not include private incident details,
+secrets, embargoed announcements, or undisclosed vulnerabilities in issues or PRs.
+
+The workflow processes only open issues with `blog:ready` and exactly one of
+`blog:troubleshooting`, `blog:security`, or `blog:deprecation`. Missing fields,
+unauthorized authors, inaccessible team membership, unsupported CODEOWNERS rules,
+and API errors stop the workflow; see its Actions run for the reason. The
+`blog:draft-requested` label reserves a request before assignment to prevent
+duplicate drafts. If assignment fails, **first verify that no Copilot session or
+PR was created**; only then remove `blog:draft-requested` and remove and re-add
+`blog:ready` to retry. Do not remove the marker merely to update an existing draft.
+
+### One-time repository setup
+
+- Create the five labels `blog:ready`, `blog:draft-requested`,
+  `blog:troubleshooting`, `blog:security`, and `blog:deprecation`. Issue forms
+  depend on the type labels already existing.
+- Enable Copilot cloud agent for this repository. Configure the repository secret
+  `BLOG_AUTOMATION_TOKEN` with an organization-approved user token authorized for
+  this repository and able to see the CODEOWNERS teams. For a fine-grained PAT,
+  Copilot assignment requires repository read access to metadata and read/write
+  access to actions, contents, issues, and pull requests; team membership checks
+  require organization members read access. A classic PAT needs `repo` and
+  `read:org`. Follow the organization's SSO and token approval requirements.
+  See [Copilot's API authentication requirements](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/cloud-agent/use-cloud-agent-via-the-api#using-the-issues-api).
+- Protect the default branch and require code-owner reviews. This workflow gates
+  automated drafts; it does not prevent other users from opening PRs by other
+  means or replace publication approval.
+
+The ownership check reads the default branch's `.github/CODEOWNERS` and supports
+anchored literal file and directory patterns. It deliberately stops on wildcards,
+unanchored patterns, and post-specific rules instead of guessing whether the
+author owns every possible generated post. Update and test the check before
+introducing such rules. The automation token and labels are repository settings,
+not created by merging this PR.
+
 For substantive edits to an existing post, add a quoted ISO 8601
 `last_modified_at` timestamp and explain the correction in the article. Keep the
 filename and URL stable so existing links and feed entries continue to work.

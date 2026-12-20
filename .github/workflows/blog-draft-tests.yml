@@ -1,0 +1,26 @@
+name: Test blog draft requests
+
+on:
+  pull_request:
+    paths:
+      - ".github/scripts/request-blog-draft.py"
+      - ".github/scripts/tests/**"
+      - ".github/CODEOWNERS"
+      - ".github/workflows/blog-draft*.yml"
+  push:
+    branches: [main]
+    paths:
+      - ".github/scripts/request-blog-draft.py"
+      - ".github/scripts/tests/**"
+      - ".github/CODEOWNERS"
+      - ".github/workflows/blog-draft*.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - run: python3 -m unittest discover -s .github/scripts/tests -v

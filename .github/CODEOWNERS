@@ -1,4 +1,12 @@
 /docs/ @Azure/azure-functions-admins @anirudhgarg @vrdmr @NarayanThiru @fabiocav
 /.github/workflows/pages.yml @Azure/azure-functions-admins @anirudhgarg @vrdmr @NarayanThiru @fabiocav
 /.github/scripts/validate-blog.rb @Azure/azure-functions-admins @anirudhgarg @vrdmr @NarayanThiru @fabiocav
+/.github/scripts/request-blog-draft.py @Azure/azure-functions-admins @anirudhgarg @vrdmr @NarayanThiru @fabiocav
+/.github/scripts/tests/ @Azure/azure-functions-admins @anirudhgarg @vrdmr @NarayanThiru @fabiocav
+/.github/workflows/blog-draft.yml @Azure/azure-functions-admins @anirudhgarg @vrdmr @NarayanThiru @fabiocav
+/.github/workflows/blog-draft-tests.yml @Azure/azure-functions-admins @anirudhgarg @vrdmr @NarayanThiru @fabiocav
+/.github/skills/ @Azure/azure-functions-admins @anirudhgarg @vrdmr @NarayanThiru @fabiocav
+/.github/ISSUE_TEMPLATE/blog-troubleshooting.yml @Azure/azure-functions-admins @anirudhgarg @vrdmr @NarayanThiru @fabiocav
+/.github/ISSUE_TEMPLATE/blog-security.yml @Azure/azure-functions-admins @anirudhgarg @vrdmr @NarayanThiru @fabiocav
+/.github/ISSUE_TEMPLATE/blog-deprecation.yml @Azure/azure-functions-admins @anirudhgarg @vrdmr @NarayanThiru @fabiocav
 /.github/CODEOWNERS @Azure/azure-functions-admins @anirudhgarg @vrdmr @NarayanThiru @fabiocav
