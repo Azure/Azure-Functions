@@ -1,0 +1,57 @@
+name: Blog request - security
+description: Request a public security update.
+title: "[Blog] "
+labels: ["blog:security"]
+body:
+  - type: markdown
+    attributes:
+      value: "Public issue: never disclose a vulnerability or embargoed information here. Follow SECURITY.md and coordinate with MSRC. The issue author must be an active Azure/azure-functions-contributors team member."
+  - type: checkboxes
+    id: public
+    attributes:
+      label: Public release
+      options:
+        - label: This request contains only approved public information.
+          required: true
+  - type: textarea
+    id: audience
+    attributes:
+      label: Audience
+      description: Identify affected and unaffected customers, where confirmed.
+    validations:
+      required: true
+  - type: textarea
+    id: facts
+    attributes:
+      label: Verified facts
+      description: Include confirmed scope, advisory identifiers, and relevant limitations.
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Affected customers and impact
+      description: Describe the confirmed impact and conditions for exposure.
+    validations:
+      required: true
+  - type: textarea
+    id: actions
+    attributes:
+      label: Customer actions and rollout
+      description: Supply confirmed actions, rollout status, and responsibility for managed and custom runtimes.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Public sources
+      description: Link to the approved public advisory and supporting guidance.
+    validations:
+      required: true
+  - type: input
+    id: author
+    attributes:
+      label: Blog author
+      description: Name to display on the post.
+    validations:
+      required: true

@@ -1,0 +1,50 @@
+name: Blog request - troubleshooting
+description: Request a public troubleshooting article.
+title: "[Blog] "
+labels: ["blog:troubleshooting"]
+body:
+  - type: markdown
+    attributes:
+      value: "Public issue: include only information approved for public release. The issue author must be an active Azure/azure-functions-contributors team member."
+  - type: textarea
+    id: audience
+    attributes:
+      label: Audience
+      description: Who is affected, including applicable plans, runtimes, and configurations?
+    validations:
+      required: true
+  - type: textarea
+    id: facts
+    attributes:
+      label: Verified facts
+      description: Provide the confirmed context and any important limitations.
+    validations:
+      required: true
+  - type: textarea
+    id: symptoms
+    attributes:
+      label: Symptoms and diagnosis
+      description: Give symptoms, relevant errors, and safe diagnostic steps.
+    validations:
+      required: true
+  - type: textarea
+    id: resolution
+    attributes:
+      label: Resolution and verification
+      description: Describe the verified resolution, prerequisites, risks, and how to verify it.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Public sources
+      description: Link to public documentation or other approved sources.
+    validations:
+      required: true
+  - type: input
+    id: author
+    attributes:
+      label: Blog author
+      description: Name to display on the post.
+    validations:
+      required: true
