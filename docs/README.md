@@ -3,7 +3,8 @@
 This directory is a Jekyll blog compatible with GitHub Pages. Posts are Markdown,
 reviewed through pull requests. Like the App Service team blog, the homepage lists
 recent posts with dates, authors, reading times, and excerpts. Top navigation
-groups articles by three reserved tags: **product**, **security**, and **engineering**.
+groups articles by three reserved tags: **security**, **troubleshooting**, and
+**deprecation**.
 The site also has an Atom feed at `feed.xml` and search/social metadata.
 
 ## Preview locally
@@ -24,9 +25,9 @@ Generated output is in `_site/` and must not be committed.
 
 1. Add a file named `_posts/YYYY-MM-DD-short-title.md`. All articles belong in
    `_posts/`; there is no drafts folder or separate draft-preview mode.
-2. Use the template below. Include at least one reserved tag: `product` for
-   product announcements, `security` for public security updates, or `engineering`
-   for technical deep dives. Multiple reserved tags list the article in multiple
+2. Use the template below. Include at least one reserved tag: `security` for
+   public security updates, `troubleshooting` for diagnosis and resolution guidance,
+   or `deprecation` for retirement and end-of-support announcements. Multiple reserved tags list the article in multiple
    tabs. Additional descriptive tags are allowed but do not create navigation tabs.
 3. Use a current or past publication date in UTC. Future-dated posts and
    `published: false` are rejected by the build check because Jekyll hides them.
@@ -43,7 +44,7 @@ Generated output is in `_site/` and must not be committed.
 title: "Your announcement title"
 description: "A short summary for the homepage and search engines."
 author: "Your name"
-tags: [product]
+tags: [troubleshooting]
 ---
 
 Describe what changed, who is affected, and any action required.

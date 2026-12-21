@@ -1,6 +1,6 @@
 title: Azure Functions
 subtitle: Team blog
-description: Product announcements, security updates, and engineering stories from the Azure Functions team.
+description: Security updates, troubleshooting guidance, and deprecation announcements from the Azure Functions team.
 url: https://azure.github.io
 baseurl: /Azure-Functions
 lang: en
@@ -11,15 +11,15 @@ permalink: /:year/:month/:day/:title/
 future: false
 strict_front_matter: true
 blog_topics:
-  - tag: product
-    title: Product
-    url: /category/product/
   - tag: security
     title: Security
     url: /category/security/
-  - tag: engineering
-    title: Engineering
-    url: /category/engineering/
+  - tag: troubleshooting
+    title: Troubleshooting
+    url: /category/troubleshooting/
+  - tag: deprecation
+    title: Deprecation
+    url: /category/deprecation/
 plugins:
   - jekyll-feed
   - jekyll-seo-tag
